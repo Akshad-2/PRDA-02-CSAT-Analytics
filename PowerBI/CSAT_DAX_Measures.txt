@@ -1,0 +1,70 @@
+
+-- PRDA-02 CSAT Analytics
+-- DAX Measures
+
+-- 1. Total Calls
+Total Calls =
+DISTINCTCOUNT('CSAT'[id])
+
+
+-- 2. Billing Calls
+Billing Calls =
+CALCULATE(
+    DISTINCTCOUNT('CSAT'[id]),
+    'CSAT'[reason] = "Billing Question"
+)
+
+
+-- 3. Billing Calls %
+Billing Calls % =
+DIVIDE(
+    [Billing Calls],
+    [Total Calls],
+    0
+)
+
+
+-- 4. Call-Center Share %
+Call-Center Share % =
+DIVIDE(
+    CALCULATE(
+        [Total Calls],
+        'CSAT'[channel] = "Call-Center"
+    ),
+    [Total Calls],
+    0
+)
+
+
+-- 5. Within SLA %
+Within SLA % =
+DIVIDE(
+    CALCULATE(
+        [Total Calls],
+        'CSAT'[response_time] = "Within SLA"
+    ),
+    [Total Calls],
+    0
+)
+
+
+-- 6. Average Customer Rating
+Average Customer Rating =
+AVERAGE('CSAT'[csat_score])
+
+
+-- 7. Average Nonzero Customer Rating
+Average Nonzero Customer Rating =
+CALCULATE(
+    AVERAGE('CSAT'[csat_score]),
+    'CSAT'[csat_score] > 0,
+    'CSAT'[csat_score] <= 10
+)
+
+
+-- 8. Average Rating Display
+Average Rating Display =
+FORMAT(
+    [Average Customer Rating],
+    "0.00"
+) & " / 10"
